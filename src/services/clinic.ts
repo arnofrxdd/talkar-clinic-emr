@@ -560,7 +560,12 @@ export class ClinicService {
     if (!clinic) throw new Error(`Clinic "${slug}" not found`);
 
     const cleanPhone = sanitizePhone(phone);
-    const apiKey = process.env.TALKAR_API_KEY || 'dgr_mhbjuBQqjlZS1AWJ12_SjWd9d_YmmOvGYJtSwQ_UCtY';
+    if (!cleanPhone || !/^\+91[6-9]\d{9}$/.test(cleanPhone)) {
+      throw new Error(`Invalid phone number: "${phone}". Must be a valid 10-digit mobile number.`);
+    }
+
+    const apiKey = process.env.TALKAR_API_KEY;
+    if (!apiKey) throw new Error("TALKAR_API_KEY is not configured in environment");
     const workflowId = 126; // Clove Dental - Aditi Medical Receptionist (Sarvam 105B)
     const fromPhoneNumberId = 14;
 

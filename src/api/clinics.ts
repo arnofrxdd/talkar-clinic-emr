@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { clinicService } from '../services/clinic.js';
+import { sanitizePhone } from '../services/reference.js';
 import { prisma } from '../lib/prisma.js';
 
 export const clinicsRouter = Router();
@@ -79,8 +80,12 @@ clinicsRouter.post('/:slug/call-patient', async (req: Request, res: Response) =>
     if (!phone) {
       return res.status(400).json({ success: false, error: 'Phone number is required' });
     }
-    const result = await clinicService.triggerAiCall(slug, phone, patient_name);
-    res.json({ success: true, message: `Call initiated to ${phone}`, result });
+    const cleanPhone = sanitizePhone(phone);
+    if (!cleanPhone || !/^\+91[6-9]\d{9}$/.test(cleanPhone)) {
+      return res.status(400).json({ success: false, error: 'Invalid phone number. Must be a valid 10-digit Indian mobile number.' });
+    }
+    const result = await clinicService.triggerAiCall(slug, cleanPhone, patient_name);
+    res.json({ success: true, message: `Call initiated to ${cleanPhone}`, result });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }

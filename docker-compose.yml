@@ -14,6 +14,7 @@ services:
       - HOST=0.0.0.0
       - DOMAIN=clinic.talkar.in
       - DATABASE_URL=file:/app/data/clinic.db
+      - TALKAR_API_KEY=${TALKAR_API_KEY}
     volumes:
       # Persistent SQLite volume for zero data loss across container updates
       - talkar_clinic_data:/app/data
